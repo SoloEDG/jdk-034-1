@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import type { Hold } from '../../../shared/types';
 import { grip } from '../lib/holds';
 
-defineProps<{ hold: Hold; state: string; finish: boolean; locked: boolean }>();
+const props = defineProps<{ hold: Hold; state: string; finish: boolean; locked: boolean }>();
 defineEmits<{ choose: [id: string] }>();
 
+const isTarget = computed(() => props.state.split(/\s+/).includes('target'));
 const outlines = {
   jug: 'M-18 1Q-19-11-6-13L10-11Q23-9 18 4L10 12-9 11Q-18 10-18 1Z',
   edge: 'M-20 3-15-7 9-11 21-4 13 8-15 10Z',
@@ -20,7 +22,7 @@ const outlines = {
     @click="!locked && $emit('choose', hold.id)" @keydown.enter.prevent="!locked && $emit('choose', hold.id)"
     @keydown.space.prevent="!locked && $emit('choose', hold.id)">
     <circle r="25" fill="transparent" />
-    <circle v-if="finish || state === 'target'" class="hold-ring" r="23" />
+    <circle v-if="finish || isTarget" class="hold-ring" r="23" />
     <path class="hold-shape" :transform="'rotate(' + hold.angle + ')'" :d="outlines[hold.kind]" />
     <text y="4" class="hold-number">{{ hold.id }}</text>
     <text v-if="finish" y="-28" class="hold-label">终点</text>

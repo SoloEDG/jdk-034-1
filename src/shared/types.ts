@@ -11,6 +11,10 @@ export interface Hold extends Point {
   id: string;
   kind: HoldKind;
   angle: number;
+  /** 镜像墙中相对标准镜像位置被人工挪动过。 */
+  moved?: boolean;
+  /** 被划入禁区，仅用于镜像规划与展示。 */
+  forbidden?: boolean;
 }
 
 export interface Route {
@@ -54,10 +58,18 @@ export interface MoveRecord extends Preview {
   energyAfter: number;
 }
 
+export interface MirrorAttemptRef {
+  planId: string;
+  sourceAttemptId: string;
+}
+
 export interface Attempt {
   id: string;
   routeId: string;
   result: 'success' | 'fall';
   moves: MoveRecord[];
   at: number;
+  /** 动态镜像墙快照；普通原墙记录不带该字段。 */
+  route?: Route;
+  mirror?: MirrorAttemptRef;
 }

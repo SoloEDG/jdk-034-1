@@ -3,7 +3,9 @@ import { Flag, RotateCcw } from 'lucide-vue-next';
 import type { Route } from '../../../shared/types';
 import HoldMarker from './HoldMarker.vue';
 
-defineProps<{ route: Route; states: Record<string, string>; locked: boolean; caption: string }>();
+withDefaults(defineProps<{ route: Route; states: Record<string, string>; locked: boolean; caption: string; resetLabel?: string }>(), {
+  resetLabel: '重开挑战',
+});
 defineEmits<{ choose: [id: string]; reset: [] }>();
 </script>
 
@@ -11,7 +13,7 @@ defineEmits<{ choose: [id: string]; reset: [] }>();
   <section class="wall" :style="{'--route': route.color}" aria-label="岩壁">
     <div class="wall-top">
       <div><span class="wall-meta">{{ route.grade }} · {{ route.tilt }}°</span><h1>{{ route.name }}</h1></div>
-      <button class="icon-button" aria-label="重开挑战" title="重开挑战" @click="$emit('reset')"><RotateCcw :size="19" /></button>
+      <button class="icon-button" :aria-label="resetLabel" :title="resetLabel" @click="$emit('reset')"><RotateCcw :size="19" /></button>
     </div>
     <svg viewBox="0 0 720 555" class="wall-graphics" aria-label="攀岩落点图">
       <defs>

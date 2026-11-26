@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { ChevronLeft, ChevronRight, X } from 'lucide-vue-next';
+import { ChevronLeft, ChevronRight, CopyPlus, X } from 'lucide-vue-next';
 import type { Attempt, MoveRecord } from '../../../shared/types';
 import { limbNames } from '../../limbs';
 import { failures } from '../../actions';
 
 defineProps<{ attempt: Attempt; frame: MoveRecord; step: number }>();
-defineEmits<{ jump: [index: number]; close: [] }>();
+defineEmits<{ jump: [index: number]; close: []; mirror: [attempt: Attempt] }>();
 </script>
 
 <template>
@@ -25,5 +25,9 @@ defineEmits<{ jump: [index: number]; close: [] }>();
       <div><dt>落点支撑余量</dt><dd>{{ frame.landing.margin }}</dd></div>
     </dl>
     <p v-if="frame.failure" class="action-warning" role="status">{{ failures[frame.failure] }}</p>
+    <button v-if="attempt.result === 'success'" class="review-mirror-button" type="button"
+      data-testid="review-open-mirror" @click="$emit('mirror', attempt)">
+      <CopyPlus :size="16" /> 拿这条完攀记录练镜像侧
+    </button>
   </section>
 </template>

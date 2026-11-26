@@ -1,5 +1,5 @@
 import { computed, ref } from 'vue';
-import type { Attempt, MoveRecord } from '../../../shared/types';
+import type { Attempt, MirrorAttemptRef, MoveRecord, Route } from '../../../shared/types';
 import { readAttempts, saveAttempts } from '../lib/storage';
 
 export function useRecords() {
@@ -8,10 +8,24 @@ export function useRecords() {
   const step = ref(0);
   const stored = ref(true);
   const frame = computed(() => active.value?.moves[step.value] ?? null);
-  function add(routeId: string, result: Attempt['result'], moves: MoveRecord[]) {
-    const item = { id: crypto.randomUUID(), routeId, result, moves: [...moves], at: Date.now() };
+  function add(
+    routeId: string,
+    result: Attempt['result'],
+    moves: MoveRecord[],
+    context: { route?: Route; mirror?: MirrorAttemptRef } = {},
+  ) {
+    const item: Attempt = {
+      id: crypto.randomUUID(),
+      routeId,
+      result,
+      moves: [...moves],
+      at: Date.now(),
+      ...(context.route ? { route: context.route } : {}),
+      ...(context.mirror ? { mirror: context.mirror } : {}),
+    };
     attempts.value = [item, ...attempts.value].slice(0, 30);
     stored.value = saveAttempts(window.localStorage, attempts.value);
+    return item;
   }
   function open(attempt: Attempt) {
     active.value = attempt;
